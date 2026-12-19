@@ -115,6 +115,7 @@
                     </a>
 
                     <form action="/bots/{{ bot.id }}/restart" method="POST" class="inline m-0">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" title="Restart Bot"
                             class="w-full py-1.5 px-1.5 bg-slate-900 hover:bg-slate-800 border border-white/5 text-slate-300 rounded-xl text-xs font-medium flex items-center justify-center gap-1 transition-colors">
                             <i data-lucide="rotate-cw" class="w-3.5 h-3.5 text-amber-400"></i>
@@ -182,6 +183,7 @@
             </div>
 
             <form id="collab-add-form" action="" method="POST" class="p-4 rounded-2xl bg-slate-900/80 border border-white/10 space-y-4">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <h4 class="font-bold text-white flex items-center gap-1.5">
                     <i data-lucide="user-plus" class="w-3.5 h-3.5 text-emerald-400"></i>
                     <span>Add / Update Team Member</span>
@@ -289,6 +291,7 @@
                 Cancel
             </button>
             <form id="delete-bot-form" action="" method="POST" class="m-0">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit" class="w-full py-2.5 px-4 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow-lg shadow-rose-600/25 transition-all">
                     Delete
                 </button>
@@ -350,6 +353,7 @@
                         </div>
                     </div>
                     <form action="/bots/${botId}/collaborators/${c.id}/delete" method="POST" class="m-0">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="p-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs transition-colors" title="Remove member">
                             <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                         </button>

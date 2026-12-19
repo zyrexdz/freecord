@@ -15,11 +15,15 @@ BACKUPS_DIR.mkdir(exist_ok=True)
 ENV_FILE = BASE_DIR / ".env"
 
 
+def _generate_admin_password() -> str:
+    return secrets.token_urlsafe(18)
+
+
 def _ensure_env_file():
     if not ENV_FILE.exists():
         encryption_key = Fernet.generate_key().decode()
         jwt_secret = secrets.token_urlsafe(32)
-        admin_pass = "admin123"
+        admin_pass = _generate_admin_password()
         content = f"""HOST=0.0.0.0
 PORT=8000
 BASE_URL=
@@ -28,6 +32,7 @@ ENCRYPTION_KEY={encryption_key}
 JWT_SECRET={jwt_secret}
 ADMIN_USERNAME=admin
 ADMIN_PASSWORD={admin_pass}
+ALLOW_REGISTRATION=false
 ENVIRONMENT=production
 DEBUG=false
 """
@@ -45,7 +50,8 @@ class Settings(BaseSettings):
     ENCRYPTION_KEY: str = ""
     JWT_SECRET: str = ""
     ADMIN_USERNAME: str = "admin"
-    ADMIN_PASSWORD: str = "admin123"
+    ADMIN_PASSWORD: str = ""
+    ALLOW_REGISTRATION: bool = False
     ENVIRONMENT: str = "production"
     DEBUG: bool = False
 
@@ -76,7 +82,14 @@ def get_settings() -> Settings:
             _settings_instance.ENCRYPTION_KEY = Fernet.generate_key().decode()
         if not _settings_instance.JWT_SECRET:
             _settings_instance.JWT_SECRET = secrets.token_urlsafe(32)
+        if not _settings_instance.ADMIN_PASSWORD:
+            _settings_instance.ADMIN_PASSWORD = _generate_admin_password()
     return _settings_instance
+
+
+def cookie_secure() -> bool:
+    settings = get_settings()
+    return bool(settings.BASE_URL and settings.BASE_URL.strip().lower().startswith("https://"))
 
 
 def detect_network_addresses(port: int = 8000) -> Dict[str, Any]:

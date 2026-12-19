@@ -4,6 +4,7 @@ from typing import Dict, Any, List
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
+from core.csrf import csrf_token_processor
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -13,7 +14,7 @@ from web.routes.auth import require_login
 
 logger = logging.getLogger("freecord.web.analytics")
 router = APIRouter()
-templates = Jinja2Templates(directory="templates")
+templates = Jinja2Templates(directory="templates", context_processors=[csrf_token_processor])
 
 
 @router.get("/analytics", response_class=HTMLResponse)

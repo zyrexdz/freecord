@@ -6,6 +6,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 
 from core.config import get_settings, detect_network_addresses
+from core.csrf import csrf_protect_middleware
 from database.session import init_db
 from services.bot_manager import BotManager
 
@@ -64,11 +65,12 @@ def create_app() -> FastAPI:
 
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_origins=[],
+        allow_credentials=False,
+        allow_methods=["GET", "POST"],
+        allow_headers=["Content-Type", "Authorization", "X-CSRF-Token"],
     )
+    app.middleware("http")(csrf_protect_middleware)
 
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 

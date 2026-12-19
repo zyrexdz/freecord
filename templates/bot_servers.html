@@ -97,6 +97,7 @@
             </div>
 
             <form action="/bots/{{ bot.id }}/servers/{{ g.id }}/send-verify-message" method="POST" class="p-4 rounded-2xl bg-slate-900/80 border border-emerald-500/20 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 text-xs">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="space-y-0.5">
                     <h4 class="font-bold text-emerald-400 flex items-center gap-1.5">
                         <i data-lucide="send" class="w-4 h-4"></i>
@@ -128,6 +129,7 @@
             {% include "components/role_hierarchy_demo.html" %}
 
             <form action="/bots/{{ bot.id }}/servers/{{ g.id }}/save" method="POST" class="space-y-5 text-xs">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                     
                     <div class="space-y-3 p-4 rounded-2xl bg-slate-900/50 border border-slate-800">
@@ -261,7 +263,8 @@
                 </div>
             </form>
 
-            <form id="form-auto-role-{{ g.id }}" action="/bots/{{ bot.id }}/servers/{{ g.id }}/create-verified-role" method="POST" class="hidden"></form>
+            <form id="form-auto-role-{{ g.id }}" action="/bots/{{ bot.id }}/servers/{{ g.id }}/create-verified-role" method="POST" class="hidden">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"></form>
         </div>
         {% endif %}
         {% else %}

@@ -86,6 +86,7 @@ async def init_db():
             )
             session.add(new_admin)
             await session.commit()
-        else:
-            admin.password_hash = get_password_hash(settings.ADMIN_PASSWORD)
-            await session.commit()
+            logger.warning(
+                "Created initial admin user '%s'. Set ADMIN_PASSWORD in .env or change it after first login.",
+                settings.ADMIN_USERNAME,
+            )

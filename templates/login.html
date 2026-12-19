@@ -39,6 +39,7 @@
             </div>
 
             <form id="form-login" action="/login" method="POST" class="space-y-3.5 {% if tab == 'register' %}hidden{% endif %}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div>
                     <label class="block text-xs font-medium text-slate-300 mb-1">Username</label>
                     <input type="text" name="username" required autofocus placeholder="admin"
@@ -61,6 +62,7 @@
             </form>
 
             <form id="form-register" action="/register" method="POST" class="space-y-3.5 {% if tab != 'register' %}hidden{% endif %}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div>
                     <label class="block text-xs font-medium text-slate-300 mb-1">Choose Username</label>
                     <input type="text" name="username" required placeholder="your_name"

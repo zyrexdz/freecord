@@ -6,6 +6,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, Request, Form, HTTPException, Response, WebSocket, WebSocketDisconnect
 from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
+from core.csrf import csrf_token_processor
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -17,7 +18,7 @@ from services.backup_service import BackupService
 
 logger = logging.getLogger("freecord.web.backups")
 router = APIRouter()
-templates = Jinja2Templates(directory="templates")
+templates = Jinja2Templates(directory="templates", context_processors=[csrf_token_processor])
 
 
 @router.get("/backups", response_class=HTMLResponse)

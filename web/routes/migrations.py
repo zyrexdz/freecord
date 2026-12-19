@@ -8,6 +8,7 @@ import httpx
 from fastapi import APIRouter, Depends, Request, Form, Query, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.responses import HTMLResponse, RedirectResponse, Response, JSONResponse
 from fastapi.templating import Jinja2Templates
+from core.csrf import csrf_token_processor
 from sqlalchemy import select, func, delete
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -20,7 +21,7 @@ from core.security import encrypt_secret, decrypt_secret
 
 logger = logging.getLogger("freecord.web.migrations")
 router = APIRouter()
-templates = Jinja2Templates(directory="templates")
+templates = Jinja2Templates(directory="templates", context_processors=[csrf_token_processor])
 
 
 @router.get("/migrations", response_class=HTMLResponse)
@@ -358,12 +359,34 @@ async def export_member_tokens(
     current_user: User = Depends(require_login),
     db: AsyncSession = Depends(get_db),
 ):
-    stmt = select(MemberToken).order_by(MemberToken.verified_at.desc())
+    from core.access_control import get_user_accessible_bot_ids, get_user_bot_permissions
+
+    accessible_ids = await get_user_accessible_bot_ids(db, current_user)
+    allowed_ids = set()
+    for accessible_bot_id in accessible_ids:
+        perms = await get_user_bot_permissions(db, current_user, accessible_bot_id)
+        if perms.get("can_export_tokens"):
+            allowed_ids.add(accessible_bot_id)
+
+    if not allowed_ids:
+        raise HTTPException(status_code=403, detail="You do not have permission to export member tokens")
+
     if bot_id and bot_id != "ALL":
         try:
-            stmt = stmt.where(MemberToken.bot_id == int(bot_id))
+            requested_id = int(bot_id)
         except ValueError:
-            pass
+            raise HTTPException(status_code=400, detail="Invalid bot id")
+        if requested_id not in allowed_ids:
+            raise HTTPException(status_code=403, detail="You do not have permission to export member tokens for this bot")
+        target_ids = {requested_id}
+    else:
+        target_ids = allowed_ids
+
+    stmt = (
+        select(MemberToken)
+        .where(MemberToken.bot_id.in_(target_ids))
+        .order_by(MemberToken.verified_at.desc())
+    )
 
     if only_active:
         stmt = stmt.where(MemberToken.is_blacklisted == False)
@@ -431,6 +454,15 @@ async def delete_member_token(
     current_user: User = Depends(require_login),
     db: AsyncSession = Depends(get_db),
 ):
+    from core.access_control import can_user_access_bot
+
+    res = await db.execute(select(MemberToken).where(MemberToken.id == member_id))
+    member = res.scalars().first()
+    if not member:
+        return RedirectResponse(url="/migrations?error=Member+not+found", status_code=303)
+    if not await can_user_access_bot(db, current_user, member.bot_id):
+        raise HTTPException(status_code=403, detail="You do not have permission to manage this member")
+
     await db.execute(delete(MemberToken).where(MemberToken.id == member_id))
     await db.commit()
     return RedirectResponse(url="/migrations?success=Member+deleted", status_code=303)
@@ -450,6 +482,11 @@ async def blacklist_member(
     member = res.scalars().first()
     if not member:
         return RedirectResponse(url="/migrations?error=Member+not+found", status_code=303)
+
+    from core.access_control import can_user_access_bot
+
+    if not await can_user_access_bot(db, current_user, member.bot_id):
+        raise HTTPException(status_code=403, detail="You do not have permission to manage this member")
 
     target_guild = None if not guild_id or guild_id.strip() == "ALL" else guild_id.strip()
     clean_reason = reason.strip() if reason else f"Blacklisted by admin ({member.username})"
@@ -527,6 +564,11 @@ async def unblacklist_member(
     member = res.scalars().first()
     if not member:
         return RedirectResponse(url="/migrations?error=Member+not+found", status_code=303)
+
+    from core.access_control import can_user_access_bot
+
+    if not await can_user_access_bot(db, current_user, member.bot_id):
+        raise HTTPException(status_code=403, detail="You do not have permission to manage this member")
 
     if member.is_blacklisted:
         member.is_blacklisted = False

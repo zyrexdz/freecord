@@ -40,7 +40,7 @@ The script automatically sets up a virtual environment, installs dependencies, a
 Navigate to `http://localhost:8000` in your browser.
 
 - **Default Username:** `admin`
-- **Default Password:** `admin123` *(change this under Settings)*
+- **Password:** generated on first run and saved as `ADMIN_PASSWORD` in `.env` (change it under Settings after first login)
 
 ---
 
@@ -92,7 +92,7 @@ cp .env.example .env
 | `ENCRYPTION_KEY` | Fernet key for encrypting stored bot & OAuth tokens | *Auto-generated* |
 | `JWT_SECRET` | Secret key for dashboard session cookies | *Auto-generated* |
 | `ADMIN_USERNAME` | Initial admin username | `admin` |
-| `ADMIN_PASSWORD` | Initial admin password | `admin123` |
+| `ADMIN_PASSWORD` | Initial admin password (generated if empty) | *random* |
 
 ---
 

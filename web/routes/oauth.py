@@ -7,6 +7,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, Request, Query, HTTPException
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
+from core.csrf import csrf_token_processor
 import httpx
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -21,7 +22,7 @@ from services.webhook_service import WebhookService
 
 logger = logging.getLogger("freecord.web.oauth")
 router = APIRouter()
-templates = Jinja2Templates(directory="templates")
+templates = Jinja2Templates(directory="templates", context_processors=[csrf_token_processor])
 
 
 def get_client_ip(request: Request, client_override: Optional[str] = None) -> str:

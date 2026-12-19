@@ -38,6 +38,7 @@
         </div>
 
         <form id="bot-wizard-form" action="/bots/add" method="POST" onsubmit="return validateFinalSubmission()">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
             <div id="wizard-step-1" class="space-y-3">
                 <div>

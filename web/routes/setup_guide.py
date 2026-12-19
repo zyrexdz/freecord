@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
+from core.csrf import csrf_token_processor
 
 from database.session import get_db
 from database.models import User
@@ -8,7 +9,7 @@ from web.routes.auth import require_login
 from core.config import detect_network_addresses
 
 router = APIRouter()
-templates = Jinja2Templates(directory="templates")
+templates = Jinja2Templates(directory="templates", context_processors=[csrf_token_processor])
 
 
 @router.get("/setup-guide", response_class=HTMLResponse)

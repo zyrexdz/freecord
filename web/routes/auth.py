@@ -9,17 +9,18 @@ import httpx
 from fastapi import APIRouter, Depends, HTTPException, status, Request, Response, Form, Query
 from fastapi.responses import RedirectResponse, HTMLResponse
 from fastapi.templating import Jinja2Templates
+from core.csrf import csrf_token_processor
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from database.session import get_db
 from database.models import User, Bot
 from core.security import verify_password, create_access_token, decode_access_token, get_password_hash, decrypt_secret
-from core.config import detect_network_addresses
+from core.config import detect_network_addresses, cookie_secure
 
 logger = logging.getLogger("freecord.web.auth")
 router = APIRouter()
-templates = Jinja2Templates(directory="templates")
+templates = Jinja2Templates(directory="templates", context_processors=[csrf_token_processor])
 
 
 async def get_current_user(request: Request, db: AsyncSession = Depends(get_db)) -> Optional[User]:
@@ -279,6 +280,10 @@ async def handle_discord_login_callback(
             await db.commit()
 
     if not user:
+        from core.config import get_settings as _get_settings
+
+        if not _get_settings().ALLOW_REGISTRATION:
+            return RedirectResponse(url="/login?error=Account+not+found", status_code=303)
         all_users = (await db.execute(select(User))).scalars().all()
         role = "admin" if len(all_users) == 0 else "manager"
         user = User(
@@ -308,6 +313,7 @@ async def handle_discord_login_callback(
         key="freecord_token",
         value=token,
         httponly=True,
+        secure=cookie_secure(),
         max_age=60 * 60 * 24 * 7,
         samesite="lax",
         path="/",
@@ -359,6 +365,7 @@ async def login_submit(
         key="freecord_token",
         value=token,
         httponly=True,
+        secure=cookie_secure(),
         max_age=60 * 60 * 24 * 7,
         samesite="lax",
         path="/",
@@ -374,6 +381,11 @@ async def register_submit(
     confirm_password: str = Form(...),
     db: AsyncSession = Depends(get_db),
 ):
+    from core.config import get_settings
+
+    if not get_settings().ALLOW_REGISTRATION:
+        return RedirectResponse(url="/login?error=Registration+is+disabled", status_code=303)
+
     uname = username.strip()
     if len(uname) < 3:
         return RedirectResponse(url="/register?error=Username+must+be+at+least+3+characters", status_code=303)
@@ -408,6 +420,7 @@ async def register_submit(
         key="freecord_token",
         value=token,
         httponly=True,
+        secure=cookie_secure(),
         max_age=60 * 60 * 24 * 7,
         samesite="lax",
         path="/",

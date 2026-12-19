@@ -76,8 +76,10 @@ def print_access_info(net_info: dict):
     elif net_info.get("is_localhost"):
         print(f"  Link Status:         Testing Only (Internal)")
     print("=" * 65)
-    print("  Login: Username: admin | Password: admin123")
-    print("  \033[93m* Security Note: Please change default admin password in Settings!\033[0m")
+    from core.config import get_settings as _settings_for_banner
+    _s = _settings_for_banner()
+    print(f"  Login: Username: {_s.ADMIN_USERNAME} | Password: see ADMIN_PASSWORD in .env (generated on first run)")
+    print("  [93m* Change the admin password in Settings after the first login.[0m")
     print("=" * 65 + "\n")
 
 
