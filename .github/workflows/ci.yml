@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Import check
+        env:
+          ADMIN_PASSWORD: ci-test-password
+          ENCRYPTION_KEY: ""
+          JWT_SECRET: ""
+        run: |
+          python -m compileall -q core database services web main.py
+          python -c "import web.app; print('app imports ok')"
+
+      - name: Smoke test the login and CSRF guard
+        env:
+          ADMIN_PASSWORD: ci-test-password
+          ALLOW_REGISTRATION: "false"
+          DATABASE_URL: sqlite+aiosqlite:///./ci-test.db
+        run: |
+          python - <<'PY'
+          from fastapi.testclient import TestClient
+          from web.app import app
+
+          creds = {'username': 'admin', 'password': 'ci-test-password'}
+          with TestClient(app) as client:
+              page = client.get('/login')
+              assert page.status_code == 200, page.status_code
+              blocked = client.post('/login', data=creds)
+              assert blocked.status_code == 403, blocked.status_code
+              token = client.cookies.get('freecord_csrf')
+              assert token, 'missing csrf cookie'
+              payload = dict(creds, csrf_token=token)
+              ok = client.post(
+                  '/login',
+                  data=payload,
+                  headers={'X-CSRF-Token': token},
+                  follow_redirects=False,
+              )
+              assert ok.status_code == 303, ok.status_code
+              assert ok.headers.get('location') == '/'
+              print('login and csrf ok')
+          PY
