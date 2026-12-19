@@ -4,6 +4,8 @@ A self-hosted Discord server backup and member restore platform with zero member
 
 Other backup bots charge $20–$40/month or cut you off at 25 members while keeping your tokens on their private servers. If their service goes down, you lose your community. FreeCord runs on your own machine or VPS, stores encrypted tokens locally in your own SQLite database, and gives you full control.
 
+![FreeCord dashboard](docs/dashboard.png)
+
 | Feature | Typical Hosted Bots | FreeCord |
 | :--- | :--- | :--- |
 | **Pricing** | $20–$40 / month | Free & open source |
@@ -122,6 +124,17 @@ WantedBy=multi-user.target
 sudo systemctl daemon-reload
 sudo systemctl enable --now freecord
 ```
+
+---
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/setup-guide.png" alt="Discord bot setup guide"></td>
+    <td width="50%"><img src="docs/settings.png" alt="Settings page"></td>
+  </tr>
+</table>
 
 ---
 
