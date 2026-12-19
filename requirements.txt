@@ -3,7 +3,9 @@ fastapi>=0.110.0
 uvicorn[standard]>=0.28.0
 pydantic>=2.6.0
 pydantic-settings>=2.2.0
-sqlalchemy>=2.0.28
+sqlalchemy[asyncio]>=2.0.28
+# Required by SQLAlchemy for asyncio engines (pulled by the [asyncio] extra)
+greenlet>=3.0.0
 aiosqlite>=0.20.0
 discord.py>=2.3.2
 cryptography>=42.0.5
